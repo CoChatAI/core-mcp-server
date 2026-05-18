@@ -6,13 +6,17 @@ fetch journal/data-provider metadata, and resolve PDF download URLs.
 
 CORE requires an API key. Sign up at https://core.ac.uk/services/api.
 
-Auth strategy (hybrid):
-  - CORE_API_KEY — per-session key injected by the stdio-to-stream proxy from
-    the user's bearer token, when set.
-  - CORE_DEFAULT_API_KEY — container-level fallback used when no per-session
+Auth strategy (hybrid) — env var names follow the CoChat MCP_API_<TEMPLATE>_<FIELD>
+convention (mirrors MCP_OAUTH_<TEMPLATE>_<FIELD> for OAuth-based MCPs):
+  - MCP_API_CORE_KEY — per-session key injected by the stdio-to-stream proxy
+    from the user's bearer token, when set.
+  - MCP_API_CORE_DEFAULT_KEY — container-level fallback used when no per-session
     key is provided. Set this on the proxy sidecar via env / Secrets Manager.
 
-If neither is set the server fails fast at startup with a clear error.
+For backward compatibility, legacy CORE_API_KEY / CORE_DEFAULT_API_KEY are also
+honored if the new names are unset.
+
+If no key is found at all, the server fails fast at startup with a clear error.
 """
 
 from __future__ import annotations
@@ -33,16 +37,26 @@ HTTP_TIMEOUT = float(os.environ.get("HTTP_TIMEOUT", "30"))
 
 
 def _resolve_api_key() -> str:
-    """Pick per-session key if set, else fall back to container-level default."""
-    per_session = os.environ.get("CORE_API_KEY", "").strip()
-    if per_session:
-        return per_session
-    default = os.environ.get("CORE_DEFAULT_API_KEY", "").strip()
-    if default:
-        return default
+    """Pick per-session key if set, else fall back to container-level default.
+
+    Checked in order:
+      1. MCP_API_CORE_KEY         (per-session, preferred name)
+      2. CORE_API_KEY             (per-session, legacy alias)
+      3. MCP_API_CORE_DEFAULT_KEY (container-level fallback, preferred name)
+      4. CORE_DEFAULT_API_KEY     (container-level fallback, legacy alias)
+    """
+    for name in (
+        "MCP_API_CORE_KEY",
+        "CORE_API_KEY",
+        "MCP_API_CORE_DEFAULT_KEY",
+        "CORE_DEFAULT_API_KEY",
+    ):
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
     raise RuntimeError(
-        "No CORE API key found. Set CORE_API_KEY (per-session) or "
-        "CORE_DEFAULT_API_KEY (container-level). Sign up at "
+        "No CORE API key found. Set MCP_API_CORE_KEY (per-session) or "
+        "MCP_API_CORE_DEFAULT_KEY (container-level). Sign up at "
         "https://core.ac.uk/services/api."
     )
 

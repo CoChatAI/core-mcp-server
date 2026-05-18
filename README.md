@@ -25,29 +25,33 @@ cd core-mcp-server
 uv venv && . .venv/bin/activate
 uv pip install .
 
-export CORE_API_KEY=your-key-here
+export MCP_API_CORE_KEY=your-key-here
 python server.py
 ```
 
 Or via `uvx`:
 
 ```bash
-CORE_API_KEY=your-key-here \
+MCP_API_CORE_KEY=your-key-here \
   uvx --from git+https://github.com/CoChatAI/core-mcp-server core-mcp-server
 ```
 
 ## Configuration
 
+Env-var names follow the CoChat `MCP_API_<TEMPLATE>_<FIELD>` convention (mirrors `MCP_OAUTH_<TEMPLATE>_<FIELD>` for OAuth-based MCPs). Legacy `CORE_*` names are still honored for backward compatibility but new deployments should use the prefixed names.
+
 | Env var | Default | Purpose |
 | --- | --- | --- |
-| `CORE_API_KEY` | _(unset)_ | Preferred. Per-session API key — used first when set. |
-| `CORE_DEFAULT_API_KEY` | _(unset)_ | Fallback. Container-level key used when `CORE_API_KEY` is empty. |
+| `MCP_API_CORE_KEY` | _(unset)_ | Preferred. Per-session API key — used first when set. |
+| `MCP_API_CORE_DEFAULT_KEY` | _(unset)_ | Fallback. Container-level key used when `MCP_API_CORE_KEY` is empty. |
+| `CORE_API_KEY` | _(unset)_ | Legacy alias for `MCP_API_CORE_KEY`. |
+| `CORE_DEFAULT_API_KEY` | _(unset)_ | Legacy alias for `MCP_API_CORE_DEFAULT_KEY`. |
 | `USER_AGENT` | `CoChat CORE MCP (hello@cochat.ai)` | Sent on every request |
 | `HTTP_TIMEOUT` | `30` | Seconds before HTTP requests time out |
 
-The two-key arrangement is how this server is deployed inside the [CoChat stdio-to-stream MCP proxy](https://github.com/CoChatAI/stdio-to-stream-mcp-proxy): the proxy injects `CORE_API_KEY` per-session when a user supplies their own key via bearer auth, and falls back to a shared `CORE_DEFAULT_API_KEY` baked into the sidecar otherwise. If you run the server standalone, just set `CORE_API_KEY`.
+The two-key arrangement is how this server is deployed inside the [CoChat stdio-to-stream MCP proxy](https://github.com/CoChatAI/stdio-to-stream-mcp-proxy): the proxy injects `MCP_API_CORE_KEY` per-session when a user supplies their own key via bearer auth, and falls back to a shared `MCP_API_CORE_DEFAULT_KEY` baked into the sidecar otherwise. If you run the server standalone, just set `MCP_API_CORE_KEY`.
 
-If neither key is set the server exits at startup with a clear error.
+If no key is found at all the server exits at startup with a clear error.
 
 ## Example
 

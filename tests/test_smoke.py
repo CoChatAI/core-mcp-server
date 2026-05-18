@@ -1,6 +1,7 @@
 """Live-API smoke tests for the CORE MCP server.
 
-Requires CORE_API_KEY in the environment. Run with `pytest tests/ -v`.
+Requires a CORE API key in the environment (any of the four supported env
+var names — see server._resolve_api_key). Run with `pytest tests/ -v`.
 Skip in CI without a key via `pytest -m "not live"`.
 """
 
@@ -10,8 +11,17 @@ import os
 
 import pytest
 
-if not (os.environ.get("CORE_API_KEY") or os.environ.get("CORE_DEFAULT_API_KEY")):
-    pytest.skip("CORE_API_KEY not set", allow_module_level=True)
+_KEY_VARS = (
+    "MCP_API_CORE_KEY",
+    "CORE_API_KEY",
+    "MCP_API_CORE_DEFAULT_KEY",
+    "CORE_DEFAULT_API_KEY",
+)
+if not any(os.environ.get(v) for v in _KEY_VARS):
+    pytest.skip(
+        f"No CORE API key set (tried {', '.join(_KEY_VARS)})",
+        allow_module_level=True,
+    )
 
 import server  # noqa: E402  (imported after env-var skip)
 
