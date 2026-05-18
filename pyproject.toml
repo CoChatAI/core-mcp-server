@@ -1,0 +1,28 @@
+[project]
+name = "core-mcp-server"
+version = "0.1.0"
+description = "MCP server for CORE — the largest aggregator of open-access scholarly works (431M+ records, 46M+ full texts)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "CoChat", email = "hello@cochat.ai" },
+]
+dependencies = [
+    "mcp[cli]>=1.6.0",
+    "httpx>=0.27",
+]
+
+[project.urls]
+Homepage = "https://github.com/CoChatAI/core-mcp-server"
+Issues = "https://github.com/CoChatAI/core-mcp-server/issues"
+
+[project.scripts]
+core-mcp-server = "server:main"
+
+[tool.setuptools]
+py-modules = ["server"]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
