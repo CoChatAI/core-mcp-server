@@ -9,7 +9,7 @@ authors = [
     { name = "CoChat", email = "hello@cochat.ai" },
 ]
 dependencies = [
-    "mcp[cli]>=1.6.0",
+    "mcp[cli]>=1.6.0,<2",
     "httpx>=0.27",
 ]
 
